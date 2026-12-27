@@ -93,7 +93,7 @@ def room_cycle(rooms: int) -> timedelta:
 
 
 def setpoint_changes(room: RoomDetail, value: float) -> dict[str, float]:
-    """Return the slot a setpoint write lands in, mirroring `active_setpoint`.
+    """Return what a setpoint write changes, mirroring `active_setpoint`.
 
     In standby the device ignores the setpoint, so nothing changes.
     """
@@ -102,7 +102,9 @@ def setpoint_changes(room: RoomDetail, value: float) -> dict[str, float]:
             return {}
         case RoomMode.REDUCED:
             return {"setpoint_reduced": value}
-        case RoomMode.PROGRAM | RoomMode.PROGRAM_OVERRIDE if room.program_active == 1:
+        case RoomMode.PROGRAM_OVERRIDE:
+            return {"setpoint": value}
+        case RoomMode.PROGRAM if room.program_active == 1:
             return {"setpoint_reduced": value}
         case _:
             return {"setpoint_normal": value}
@@ -440,15 +442,24 @@ class RehauCoordinator(DataUpdateCoordinator[RehauState]):
         return room
 
     async def async_set_room_setpoint(self, zone: int, value: float) -> None:
-        """Set a room's target temperature in its current mode."""
+        """Set a room's target temperature in its current mode.
+
+        During a program this is an override, as the device's own +/- buttons
+        send it for a running program.
+        """
         room = self.room(zone)
+        mode = room.mode
+        if mode is RoomMode.PROGRAM:
+            mode = RoomMode.PROGRAM_OVERRIDE
         await self._write(
             lambda: self.device.write_room(
-                zone, room.name, mode=room.mode, setpoint=value, light=room.light
+                zone, room.name, mode=mode, setpoint=value, light=room.light
             ),
             lambda: self.refresh_room(zone),
             pending=("room", zone),
-            patch=lambda: self._patch_room(zone, **setpoint_changes(room, value)),
+            patch=lambda: self._patch_room(
+                zone, mode=mode, **setpoint_changes(replace(room, mode=mode), value)
+            ),
         )
 
     async def async_set_room_mode(self, zone: int, mode: RoomMode) -> None:
