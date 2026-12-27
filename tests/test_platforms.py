@@ -533,3 +533,28 @@ async def test_override_shows_its_own_target_not_the_stored_slot(
     state = hass.states.get(BATHROOM)
     assert state.attributes["preset_mode"] == "program_override"
     assert state.attributes["temperature"] == 24.5
+
+
+@pytest.mark.parametrize(
+    ("service", "data"),
+    [
+        (SERVICE_SET_TEMPERATURE, {ATTR_TEMPERATURE: 23.5}),
+        (SERVICE_SET_PRESET_MODE, {ATTR_PRESET_MODE: "reduced"}),
+    ],
+)
+async def test_room_without_a_light_posts_no_light_field(
+    hass: HomeAssistant,
+    mock_client: FakeClient,
+    config_entry: MockConfigEntry,
+    service: str,
+    data: dict,
+) -> None:
+    key = "/room-operating.html#0"
+    assert 'name="lightH"' in mock_client.pages[key]
+    mock_client.pages[key] = mock_client.pages[key].replace(
+        'name="lightH"', 'name="unused"'
+    )
+    await setup_entry(hass, config_entry)
+    mock_client.calls.clear()
+    await call(hass, "climate", service, {ATTR_ENTITY_ID: BATHROOM, **data})
+    assert "lightH" not in posts(mock_client)[0][1]

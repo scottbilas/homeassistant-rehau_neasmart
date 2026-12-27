@@ -214,12 +214,13 @@ class RehauDevice:
         *,
         mode: RoomMode,
         setpoint: float,
-        light: bool,
+        light: bool | None,
     ) -> None:
         """Post a room's mode, setpoint and light in one form.
 
-        The form always carries `lightH`; leaving it out toggles the light,
-        so callers pass the current light state when not changing it.
+        For a room with a light the form always carries `lightH`: leaving it
+        out toggles the light, so callers pass the current state when not
+        changing it. A room without a light has no such field (`light=None`).
         """
         await self._client.post_form(
             "/room-page.html",
@@ -228,7 +229,7 @@ class RehauDevice:
                 "RoomName": name,
                 **setpoint_to_form(setpoint, mode),
                 "mode": room_mode_to_form(mode),
-                "lightH": "1" if light else "0",
+                **({} if light is None else {"lightH": "1" if light else "0"}),
             },
         )
 

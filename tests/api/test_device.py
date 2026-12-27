@@ -386,3 +386,12 @@ async def test_program_page_for_another_id_is_rejected(
         await device.fetch_daily_program(3)
     with pytest.raises(RehauInvalidDeviceError):
         await device.fetch_weekly_program(2)
+
+
+async def test_write_room_without_a_light_sends_no_light_field(
+    device: RehauDevice, client: FakeClient
+) -> None:
+    await device.write_room(
+        0, "Bathroom", mode=RoomMode.NORMAL, setpoint=21, light=None
+    )
+    assert "lightH" not in posts(client)[0][1]
