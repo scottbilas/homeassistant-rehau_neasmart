@@ -444,7 +444,11 @@ class RehauCoordinator(DataUpdateCoordinator[RehauState]):
         room = self.room(zone)
         await self._write(
             lambda: self.device.write_room(
-                zone, room.name, mode=room.mode, setpoint=value, light=room.light
+                zone,
+                room.name,
+                mode=room.mode,
+                setpoint=value,
+                light=room.light if room.has_light else None,
             ),
             lambda: self.refresh_room(zone),
             pending=("room", zone),
@@ -461,7 +465,11 @@ class RehauCoordinator(DataUpdateCoordinator[RehauState]):
             )
         await self._write(
             lambda: self.device.write_room(
-                zone, room.name, mode=mode, setpoint=setpoint, light=room.light
+                zone,
+                room.name,
+                mode=mode,
+                setpoint=setpoint,
+                light=room.light if room.has_light else None,
             ),
             lambda: self.refresh_room(zone),
             pending=("room", zone),
