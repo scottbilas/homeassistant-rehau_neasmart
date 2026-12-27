@@ -43,7 +43,7 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, Upda
 
 from .api.client import FetchRecord
 from .api.device import DAILY_PROGRAMS, WEEKLY_PROGRAMS, RehauDevice
-from .api.exceptions import RehauError
+from .api.exceptions import RehauError, RehauInvalidDeviceError
 from .api.models import (
     AlarmMessage,
     Calibration,
@@ -175,6 +175,7 @@ class RehauCoordinator(DataUpdateCoordinator[RehauState]):
         self._errors: list[str] = []
         self._booted = False
         self._pending: Counter[tuple[str, int]] = Counter()
+        self._rejected: set[int] = set()
 
     @property
     def state(self) -> RehauState:
@@ -303,7 +304,16 @@ class RehauCoordinator(DataUpdateCoordinator[RehauState]):
 
     async def refresh_room(self, zone: int, *, poll: bool = False) -> None:
         """Re-read one room's detail page."""
-        room = await self.device.fetch_room(zone)
+        try:
+            room = await self.device.fetch_room(zone)
+        except RehauInvalidDeviceError as err:
+            # Writes send back what was last read, so the old reading must go.
+            self.state.rooms.pop(zone, None)
+            if zone not in self._rejected:
+                self._rejected.add(zone)
+                LOGGER.warning("Cannot read room %s: %s", zone, err)
+            raise
+        self._rejected.discard(zone)
         if not (poll and self._pending[("room", zone)]):
             self.state.rooms[zone] = room
 
