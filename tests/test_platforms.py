@@ -558,3 +558,24 @@ async def test_room_without_a_light_posts_no_light_field(
     mock_client.calls.clear()
     await call(hass, "climate", service, {ATTR_ENTITY_ID: BATHROOM, **data})
     assert "lightH" not in posts(mock_client)[0][1]
+
+
+async def test_room_that_turns_unreadable_is_dropped_not_written_stale(
+    hass: HomeAssistant, loaded_entry: MockConfigEntry, mock_client: FakeClient
+) -> None:
+    key = "/room-operating.html#0"
+    mock_client.pages[key] = mock_client.pages[key].replace(
+        "initialState =0", "initialState =42"
+    )
+    await loaded_entry.runtime_data.coordinator.async_refresh()
+    await hass.async_block_till_done()
+    assert hass.states.get(BATHROOM).attributes.get("temperature") is None
+    mock_client.calls.clear()
+    with pytest.raises(HomeAssistantError):
+        await call(
+            hass,
+            "climate",
+            SERVICE_SET_TEMPERATURE,
+            {ATTR_ENTITY_ID: BATHROOM, ATTR_TEMPERATURE: 23.5},
+        )
+    assert posts(mock_client) == []

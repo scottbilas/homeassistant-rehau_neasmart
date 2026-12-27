@@ -20,6 +20,7 @@ from .codecs import (
     operating_mode_from_device,
     room_mode_from_device,
 )
+from .exceptions import RehauInvalidDeviceError
 from .forms import parse_form
 from .models import (
     AlarmMessage,
@@ -175,6 +176,9 @@ def parse_room_detail(html: str) -> RoomDetail:
         value = _js_var(scripts, name)
         return default if value is None else int(value)
 
+    if (state := _js_var(scripts, "initialState")) is None:
+        raise RehauInvalidDeviceError("room page has no initialState")
+
     return RoomDetail(
         zone=int(_input_number(soup, "zone")),
         name=(_attr(soup, "#RoomName") or "").strip(),
@@ -184,7 +188,7 @@ def parse_room_detail(html: str) -> RoomDetail:
         setpoint_normal=js_or_setpoint("normalSetPoint"),
         setpoint_reduced=js_or_setpoint("reducedSetPoint"),
         setpoint_standby=js_or_setpoint("standbySetPoint"),
-        mode=room_mode_from_device(js_int("initialState", 2)),
+        mode=room_mode_from_device(int(state)),
         program_active=js_int("programActual", 0),
         fan=js_int("initialFan", 0),
         flap=js_int("initialFla", 0),
