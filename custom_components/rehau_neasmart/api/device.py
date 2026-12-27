@@ -71,6 +71,12 @@ def _check_id(kind: str, value: int, maximum: int) -> None:
         raise ValueError(f"{kind} must be 1..{maximum}, got {value}")
 
 
+def _check_zone(asked: int, got: int) -> None:
+    """Reject another room's page: writes copy what was read."""
+    if asked != got:
+        raise RehauInvalidDeviceError(f"asked for zone {asked}, got {got}")
+
+
 class RehauDevice:
     """One base station, reached through a RehauClient."""
 
@@ -124,15 +130,19 @@ class RehauDevice:
 
     async def fetch_room(self, zone: int) -> RoomDetail:
         """Read one room's temperatures, mode and capabilities."""
-        return parse_room_detail(
+        room = parse_room_detail(
             await self._client.post_key("/room-operating.html", str(zone))
         )
+        _check_zone(zone, room.zone)
+        return room
 
     async def fetch_room_setup(self, zone: int) -> RoomSetup:
         """Read one room's set-up form (flags, slots, program assignment)."""
-        return parse_room_setup(
+        setup = parse_room_setup(
             await self._client.post_key("/room-set-up.html", str(zone))
         )
+        _check_zone(zone, setup.zone)
+        return setup
 
     async def fetch_messages(self) -> list[AlarmMessage]:
         """Read the alarm log."""
@@ -261,6 +271,7 @@ class RehauDevice:
         form = parse_form(html, "room-page.html")
         if form.get("user-set-up") is None or form.get("zone") is None:
             raise RehauInvalidDeviceError(f"zone {zone} returned no room set-up form")
+        _check_zone(zone, int(form.get("zone").value))
         changed = apply_changes(form, changes)
         await self._client.post_form(
             f"/{changed.action}", form_body(changed, fahrenheit_hidden=True)

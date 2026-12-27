@@ -386,3 +386,20 @@ async def test_program_page_for_another_id_is_rejected(
         await device.fetch_daily_program(3)
     with pytest.raises(RehauInvalidDeviceError):
         await device.fetch_weekly_program(2)
+
+
+@pytest.mark.parametrize(
+    ("path", "read"),
+    [
+        ("/room-operating.html", lambda device: device.fetch_room(0)),
+        ("/room-set-up.html", lambda device: device.fetch_room_setup(0)),
+        ("/room-set-up.html", lambda device: device.write_room_flags(0, lock=True)),
+    ],
+)
+async def test_page_for_another_room_is_rejected(
+    device: RehauDevice, client: FakeClient, path: str, read
+) -> None:
+    client.pages[f"{path}#0"] = client.pages[f"{path}#1"]
+    with pytest.raises(RehauInvalidDeviceError, match="asked for zone 0, got 1"):
+        await read(device)
+    assert posts(client) == []
