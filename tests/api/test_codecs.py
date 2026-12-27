@@ -17,6 +17,7 @@ from custom_components.rehau_neasmart.api.codecs import (
     room_mode_to_form,
     setpoint_to_form,
 )
+from custom_components.rehau_neasmart.api.exceptions import RehauInvalidDeviceError
 from custom_components.rehau_neasmart.api.models import (
     EnergyLevel,
     OperatingMode,
@@ -62,7 +63,8 @@ def test_decodes_device_initial_state() -> None:
     assert room_mode_from_device(5) is RoomMode.PROGRAM_OVERRIDE
     assert room_mode_from_device(6) is RoomMode.PROGRAM_OVERRIDE
     assert room_mode_from_device(7) is RoomMode.PROGRAM_OVERRIDE
-    assert room_mode_from_device(42) is RoomMode.STANDBY
+    with pytest.raises(RehauInvalidDeviceError):
+        room_mode_from_device(42)
 
 
 def test_encodes_room_mode_for_form() -> None:

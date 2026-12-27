@@ -9,6 +9,7 @@ from datetime import datetime
 import pytest
 from pytest_homeassistant.common import load_fixture
 
+from custom_components.rehau_neasmart.api.exceptions import RehauInvalidDeviceError
 from custom_components.rehau_neasmart.api.models import (
     AlarmSeverity,
     EnergyLevel,
@@ -284,3 +285,20 @@ def test_topology() -> None:
     assert topology.u_modules == 1
     assert topology.rooms == 5
     assert topology.mixed_circuits == 1
+
+
+@pytest.mark.parametrize("replacement", ["renamedState=3", "initialState=42"])
+def test_room_detail_refuses_to_guess_the_mode(replacement: str) -> None:
+    page = fw("room-operating-3.html")
+    assert "initialState=3" in page
+    with pytest.raises(RehauInvalidDeviceError):
+        parse_room_detail(page.replace("initialState=3", replacement))
+
+
+def test_room_pages_without_a_zone_are_rejected() -> None:
+    detail = fw("room-operating-3.html").replace('name="zone"', 'name="unused"')
+    with pytest.raises(RehauInvalidDeviceError):
+        parse_room_detail(detail)
+    setup = synthetic("room-set-up.html").replace('name="zone"', 'name="unused"')
+    with pytest.raises(RehauInvalidDeviceError):
+        parse_room_setup(setup)

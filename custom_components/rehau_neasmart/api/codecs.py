@@ -8,6 +8,7 @@ from __future__ import annotations
 import math
 import re
 
+from .exceptions import RehauInvalidDeviceError
 from .models import EnergyLevel, OperatingMode, RoomMode
 
 QUARTERS_PER_DAY = 96
@@ -79,8 +80,14 @@ _ENERGY_LEVEL_CODES = {
 
 
 def room_mode_from_device(state: int) -> RoomMode:
-    """Decode the `initialState` JS variable (0..7); unknown values read as standby."""
-    return _DEVICE_STATE_TO_ROOM_MODE.get(state, RoomMode.STANDBY)
+    """Decode the `initialState` JS variable (0..7).
+
+    Writes send the mode back to the device, so an unknown value is an error
+    rather than a guess.
+    """
+    if (mode := _DEVICE_STATE_TO_ROOM_MODE.get(state)) is None:
+        raise RehauInvalidDeviceError(f"unknown room mode {state}")
+    return mode
 
 
 def room_mode_to_form(mode: RoomMode) -> str:

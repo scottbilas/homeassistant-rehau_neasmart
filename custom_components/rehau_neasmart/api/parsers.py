@@ -20,6 +20,7 @@ from .codecs import (
     operating_mode_from_device,
     room_mode_from_device,
 )
+from .exceptions import RehauInvalidDeviceError
 from .forms import parse_form
 from .models import (
     AlarmMessage,
@@ -76,6 +77,13 @@ def _input_value(soup: BeautifulSoup, name: str) -> str | None:
 def _input_number(soup: BeautifulSoup, name: str, default: float = 0) -> float:
     value = _first_number(_input_value(soup, name))
     return default if value is None else value
+
+
+def _zone(soup: BeautifulSoup) -> int:
+    """Return the page's own zone; a page without one must not pass as zone 0."""
+    if (value := _first_number(_input_value(soup, "zone"))) is None:
+        raise RehauInvalidDeviceError("room page has no zone")
+    return int(value)
 
 
 def _is_checked(soup: BeautifulSoup, name: str) -> bool:
@@ -175,8 +183,11 @@ def parse_room_detail(html: str) -> RoomDetail:
         value = _js_var(scripts, name)
         return default if value is None else int(value)
 
+    if (state := _js_var(scripts, "initialState")) is None:
+        raise RehauInvalidDeviceError("room page has no initialState")
+
     return RoomDetail(
-        zone=int(_input_number(soup, "zone")),
+        zone=_zone(soup),
         name=(_attr(soup, "#RoomName") or "").strip(),
         temperature=_first_number(temperature.get_text() if temperature else None),
         humidity=_first_number(humidity.get_text() if humidity else None),
@@ -184,7 +195,7 @@ def parse_room_detail(html: str) -> RoomDetail:
         setpoint_normal=js_or_setpoint("normalSetPoint"),
         setpoint_reduced=js_or_setpoint("reducedSetPoint"),
         setpoint_standby=js_or_setpoint("standbySetPoint"),
-        mode=room_mode_from_device(js_int("initialState", 2)),
+        mode=room_mode_from_device(int(state)),
         program_active=js_int("programActual", 0),
         fan=js_int("initialFan", 0),
         flap=js_int("initialFla", 0),
@@ -210,7 +221,7 @@ def parse_room_setup(html: str) -> RoomSetup:
 
     weekly = _selected_option(soup, "PWeek")
     return RoomSetup(
-        zone=int(_input_number(soup, "zone")),
+        zone=_zone(soup),
         name=(_attr(soup, "#RoomName") or "").strip(),
         setpoints=RoomSetpoints(
             normal_heating=number("HNorm"),

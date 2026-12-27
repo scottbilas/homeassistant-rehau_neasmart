@@ -110,12 +110,15 @@ class RoomDetail:
 
     @property
     def active_setpoint(self) -> float | None:
-        """Return the setpoint slot that drives the room in its current mode.
+        """Return the target temperature that drives the room in its current mode.
 
-        In program modes `programActual` says which slot the program is on:
-        1 means reduced, anything else normal.
+        An override has its own value, the one the page shows. During a program
+        `programActual` says which stored slot it is on: 1 means reduced,
+        anything else normal.
         """
         match self.mode:
+            case RoomMode.PROGRAM_OVERRIDE if self.setpoint is not None:
+                return self.setpoint
             case RoomMode.REDUCED:
                 return self.setpoint_reduced
             case RoomMode.PROGRAM | RoomMode.PROGRAM_OVERRIDE if (
