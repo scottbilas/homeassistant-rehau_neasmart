@@ -293,3 +293,12 @@ def test_room_detail_refuses_to_guess_the_mode(replacement: str) -> None:
     assert "initialState=3" in page
     with pytest.raises(RehauInvalidDeviceError):
         parse_room_detail(page.replace("initialState=3", replacement))
+
+
+def test_room_pages_without_a_zone_are_rejected() -> None:
+    detail = fw("room-operating-3.html").replace('name="zone"', 'name="unused"')
+    with pytest.raises(RehauInvalidDeviceError):
+        parse_room_detail(detail)
+    setup = synthetic("room-set-up.html").replace('name="zone"', 'name="unused"')
+    with pytest.raises(RehauInvalidDeviceError):
+        parse_room_setup(setup)

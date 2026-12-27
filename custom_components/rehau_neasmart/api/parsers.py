@@ -79,6 +79,13 @@ def _input_number(soup: BeautifulSoup, name: str, default: float = 0) -> float:
     return default if value is None else value
 
 
+def _zone(soup: BeautifulSoup) -> int:
+    """Return the page's own zone; a page without one must not pass as zone 0."""
+    if (value := _first_number(_input_value(soup, "zone"))) is None:
+        raise RehauInvalidDeviceError("room page has no zone")
+    return int(value)
+
+
 def _is_checked(soup: BeautifulSoup, name: str) -> bool:
     element = soup.select_one(f'input[name="{name}"]')
     return element is not None and element.has_attr("checked")
@@ -180,7 +187,7 @@ def parse_room_detail(html: str) -> RoomDetail:
         raise RehauInvalidDeviceError("room page has no initialState")
 
     return RoomDetail(
-        zone=int(_input_number(soup, "zone")),
+        zone=_zone(soup),
         name=(_attr(soup, "#RoomName") or "").strip(),
         temperature=_first_number(temperature.get_text() if temperature else None),
         humidity=_first_number(humidity.get_text() if humidity else None),
@@ -214,7 +221,7 @@ def parse_room_setup(html: str) -> RoomSetup:
 
     weekly = _selected_option(soup, "PWeek")
     return RoomSetup(
-        zone=int(_input_number(soup, "zone")),
+        zone=_zone(soup),
         name=(_attr(soup, "#RoomName") or "").strip(),
         setpoints=RoomSetpoints(
             normal_heating=number("HNorm"),
