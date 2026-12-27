@@ -1,6 +1,7 @@
 """Writes through the entities and what they post to the device."""
 
 import asyncio
+import re
 
 from homeassistant.components.button import SERVICE_PRESS
 from homeassistant.components.climate import (
@@ -495,3 +496,40 @@ async def test_operating_mode_is_shown_before_the_device_answers(
     assert hass.states.get(entity).state == "heating_only"
     release.set()
     await task
+
+
+@pytest.mark.parametrize("state", [3, 4])
+async def test_set_temperature_during_a_program_sends_an_override(
+    hass: HomeAssistant,
+    mock_client: FakeClient,
+    config_entry: MockConfigEntry,
+    state: int,
+) -> None:
+    key = "/room-operating.html#0"
+    mock_client.pages[key] = mock_client.pages[key].replace(
+        "initialState =0", f"initialState ={state}"
+    )
+    await setup_entry(hass, config_entry)
+    assert hass.states.get(BATHROOM).attributes["preset_mode"] == "program"
+    mock_client.calls.clear()
+    await call(
+        hass,
+        "climate",
+        SERVICE_SET_TEMPERATURE,
+        {ATTR_ENTITY_ID: BATHROOM, ATTR_TEMPERATURE: 23.5},
+    )
+    body = posts(mock_client)[0][1]
+    assert (body["mode"], body["RSH"]) == ("programO", "23.5")
+
+
+async def test_override_shows_its_own_target_not_the_stored_slot(
+    hass: HomeAssistant, mock_client: FakeClient, config_entry: MockConfigEntry
+) -> None:
+    key = "/room-operating.html#0"
+    page = mock_client.pages[key].replace("initialState =0", "initialState =5")
+    mock_client.pages[key] = re.sub(r'(id="RSH"[^>]*value=")[^"]*', r"\g<1>24.5", page)
+    assert mock_client.pages[key] != page
+    await setup_entry(hass, config_entry)
+    state = hass.states.get(BATHROOM)
+    assert state.attributes["preset_mode"] == "program_override"
+    assert state.attributes["temperature"] == 24.5
