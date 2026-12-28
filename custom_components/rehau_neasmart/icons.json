@@ -22,6 +22,21 @@
         "default": "mdi:bell-check"
       }
     },
+    "climate": {
+      "room": {
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "normal": "mdi:white-balance-sunny",
+              "program": "mdi:calendar-clock",
+              "program_override": "mdi:hand-back-right",
+              "reduced": "mdi:weather-night",
+              "standby": "mdi:power"
+            }
+          }
+        }
+      }
+    },
     "number": {
       "outdoor_offset": {
         "default": "mdi:thermometer-plus"
