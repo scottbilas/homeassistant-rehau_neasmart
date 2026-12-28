@@ -21,7 +21,7 @@ jobs:
       - uses: hacs/action@main
         with:
           category: integration
-          ignore: brands issues topics
+          ignore: brands
 
   tests:
     runs-on: ubuntu-latest
