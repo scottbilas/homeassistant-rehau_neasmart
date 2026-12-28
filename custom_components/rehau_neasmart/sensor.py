@@ -1,4 +1,4 @@
-"""Sensors: outdoor temperature, alarms, room humidity, fancoil speed, analog I/O."""
+"""Sensors: outdoor temperature, alarms, room humidity and schedule, fancoil, analog I/O."""
 
 from __future__ import annotations
 
@@ -18,7 +18,9 @@ from homeassistant.helpers.entity import Entity
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from . import RehauConfigEntry
+from .api.codecs import bits_to_intervals
 from .api.models import RoomDetail
+from .const import CONF_SCHEDULE_NAME
 from .coordinator import RehauCoordinator, RehauIOCoordinator, RehauState
 from .entity import (
     RehauEntity,
@@ -53,6 +55,22 @@ def _fan_speed(room: RoomDetail) -> str:
     if not room.fan_running:
         return "off"
     return FAN_SPEEDS[min(max(room.fan, 0), len(FAN_SPEEDS) - 1)]
+
+
+def _schedule_times(state: RehauState, program: int) -> str | None:
+    """Describe a weekly program by its hours; None until it has been read."""
+    weekly = state.weekly_programs.get(program)
+    if weekly is None or any(day not in state.daily_programs for day in weekly.days):
+        return None
+    hours = {state.daily_programs[day].bits for day in weekly.days}
+    if len(hours) > 1:
+        return "Differs by day"
+    periods = bits_to_intervals(hours.pop())
+    if not periods:
+        return "No comfort hours"
+    if periods == [("00:00", "24:00")]:
+        return "All day"
+    return "Daily " + ", ".join(f"{start}–{end}" for start, end in periods)
 
 
 SENSORS: tuple[RehauSensorDescription, ...] = (
@@ -125,6 +143,7 @@ async def async_setup_entry(
             for description in ROOM_SENSORS
             if description.exists_fn(room)
         )
+        entities.extend(RehauScheduleSensor(coordinator, zone) for zone in state.setups)
         return entities
 
     async_add_dynamic_entities(
@@ -197,6 +216,29 @@ class RehauRoomSensor(RehauRoomEntity, SensorEntity):
         """Return the reading."""
         room = self.room
         return None if room is None else self.entity_description.value_fn(room)
+
+
+class RehauScheduleSensor(RehauRoomEntity, SensorEntity):
+    """The weekly program a room follows, as its number and a name."""
+
+    _attr_translation_key = "schedule"
+
+    def __init__(self, coordinator: RehauCoordinator, zone: int) -> None:
+        """Create the sensor."""
+        super().__init__(coordinator, zone, "schedule")
+
+    @property
+    @override
+    def native_value(self) -> str | None:
+        """Return "number · name", the name from the options or the hours."""
+        if (setup := self.coordinator.state.setups.get(self.zone)) is None:
+            return None
+        if not (program := setup.weekly_program):
+            return "None"
+        key = CONF_SCHEDULE_NAME.format(program)
+        name = self.coordinator.config_entry.options.get(key, "").strip()
+        name = name or _schedule_times(self.coordinator.state, program)
+        return f"{program} · {name}" if name else str(program)
 
 
 class RehauAnalogInput(RehauIOEntity, SensorEntity):
