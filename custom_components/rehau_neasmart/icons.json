@@ -65,6 +65,9 @@
       },
       "analog_output": {
         "default": "mdi:gauge"
+      },
+      "schedule": {
+        "default": "mdi:calendar-clock"
       }
     },
     "switch": {

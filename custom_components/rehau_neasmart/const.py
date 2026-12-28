@@ -9,6 +9,7 @@ LOGGER = logging.getLogger(__package__)
 CONF_INSTALLER_CODE = "installer_code"
 CONF_EXPOSE_IO = "expose_io"
 CONF_EXPOSE_CALIBRATION = "expose_calibration"
+CONF_SCHEDULE_NAME = "schedule_{}_name"
 
 DEFAULT_EXPOSE_IO = True
 DEFAULT_EXPOSE_CALIBRATION = False

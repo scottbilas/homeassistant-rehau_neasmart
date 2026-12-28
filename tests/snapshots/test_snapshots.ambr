@@ -1797,6 +1797,256 @@
     'state': '0',
   })
 # ---
+# name: test_platform[sensor][sensor.rehau_nea_smart_2_0_bathroom_schedule-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': None,
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <ChildDeviceEntry identifiers=[('rehau_neasmart', '66778899aabb_0')]>,
+    'disabled_by': None,
+    'domain': 'sensor',
+    'entity_category': None,
+    'entity_id': 'sensor.rehau_nea_smart_2_0_bathroom_schedule',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'Schedule',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'Schedule',
+    'platform': 'rehau_neasmart',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': 'schedule',
+    'unique_id': '66778899aabb_0_schedule',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_platform[sensor][sensor.rehau_nea_smart_2_0_bathroom_schedule-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Bathroom Schedule',
+    }),
+    'context': <ANY>,
+    'entity_id': 'sensor.rehau_nea_smart_2_0_bathroom_schedule',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': '1 · Differs by day',
+  })
+# ---
+# name: test_platform[sensor][sensor.rehau_nea_smart_2_0_bedroom_schedule-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': None,
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <ChildDeviceEntry identifiers=[('rehau_neasmart', '66778899aabb_5')]>,
+    'disabled_by': None,
+    'domain': 'sensor',
+    'entity_category': None,
+    'entity_id': 'sensor.rehau_nea_smart_2_0_bedroom_schedule',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'Schedule',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'Schedule',
+    'platform': 'rehau_neasmart',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': 'schedule',
+    'unique_id': '66778899aabb_5_schedule',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_platform[sensor][sensor.rehau_nea_smart_2_0_bedroom_schedule-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Bedroom Schedule',
+    }),
+    'context': <ANY>,
+    'entity_id': 'sensor.rehau_nea_smart_2_0_bedroom_schedule',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': '1 · Differs by day',
+  })
+# ---
+# name: test_platform[sensor][sensor.rehau_nea_smart_2_0_hallway_schedule-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': None,
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <ChildDeviceEntry identifiers=[('rehau_neasmart', '66778899aabb_3')]>,
+    'disabled_by': None,
+    'domain': 'sensor',
+    'entity_category': None,
+    'entity_id': 'sensor.rehau_nea_smart_2_0_hallway_schedule',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'Schedule',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'Schedule',
+    'platform': 'rehau_neasmart',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': 'schedule',
+    'unique_id': '66778899aabb_3_schedule',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_platform[sensor][sensor.rehau_nea_smart_2_0_hallway_schedule-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Hallway Schedule',
+    }),
+    'context': <ANY>,
+    'entity_id': 'sensor.rehau_nea_smart_2_0_hallway_schedule',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': '1 · Differs by day',
+  })
+# ---
+# name: test_platform[sensor][sensor.rehau_nea_smart_2_0_living_room_schedule-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': None,
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <ChildDeviceEntry identifiers=[('rehau_neasmart', '66778899aabb_1')]>,
+    'disabled_by': None,
+    'domain': 'sensor',
+    'entity_category': None,
+    'entity_id': 'sensor.rehau_nea_smart_2_0_living_room_schedule',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'Schedule',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'Schedule',
+    'platform': 'rehau_neasmart',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': 'schedule',
+    'unique_id': '66778899aabb_1_schedule',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_platform[sensor][sensor.rehau_nea_smart_2_0_living_room_schedule-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Living Room Schedule',
+    }),
+    'context': <ANY>,
+    'entity_id': 'sensor.rehau_nea_smart_2_0_living_room_schedule',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': '1 · Differs by day',
+  })
+# ---
+# name: test_platform[sensor][sensor.rehau_nea_smart_2_0_office_schedule-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': None,
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <ChildDeviceEntry identifiers=[('rehau_neasmart', '66778899aabb_4')]>,
+    'disabled_by': None,
+    'domain': 'sensor',
+    'entity_category': None,
+    'entity_id': 'sensor.rehau_nea_smart_2_0_office_schedule',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'Schedule',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'Schedule',
+    'platform': 'rehau_neasmart',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': 'schedule',
+    'unique_id': '66778899aabb_4_schedule',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_platform[sensor][sensor.rehau_nea_smart_2_0_office_schedule-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Office Schedule',
+    }),
+    'context': <ANY>,
+    'entity_id': 'sensor.rehau_nea_smart_2_0_office_schedule',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': '1 · Differs by day',
+  })
+# ---
 # name: test_platform[switch][switch.rehau_nea_smart_2_0_bathroom_adaptive_start-entry]
   EntityRegistryEntrySnapshot({
     'aliases': list([

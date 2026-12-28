@@ -55,6 +55,7 @@ way whether the code is right or wrong.
 |---|---|---|
 | Inputs and outputs | on | Polls the I/O page every 10 s. Its entities start disabled. Needs the installer code. |
 | Calibration offsets | off | Shows probe offsets as editable numbers. Needs the installer code. |
+| Schedule 1 to 5 name | empty | Name for a weekly program in the rooms' schedule sensor. The names in the REHAU app can't be read from the base station. |
 
 ## Entities
 
@@ -66,6 +67,7 @@ The base station is one device, and each room is a child device of it.
 | Humidity | room | the room has a humidity probe |
 | Fancoil, fancoil speed, flap | room | the device shows a fancoil for the room in the current season |
 | Display lock, adaptive start, open window detection | room | always (configuration) |
+| Schedule | room | always. The weekly program the room follows, such as `1 · Daily 04:00–20:00`, or `None` |
 | Light | room | the room drives a light |
 | Temperature/humidity offset | room | calibration option on |
 | Outdoor temperature | base | the installation has an outdoor sensor |

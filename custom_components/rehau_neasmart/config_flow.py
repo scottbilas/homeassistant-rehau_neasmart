@@ -23,12 +23,13 @@ import probatio
 
 from . import RehauConfigEntry
 from .api.client import RehauClient
-from .api.device import RehauDevice
+from .api.device import WEEKLY_PROGRAMS, RehauDevice
 from .api.exceptions import RehauConnectionError, RehauError
 from .const import (
     CONF_EXPOSE_CALIBRATION,
     CONF_EXPOSE_IO,
     CONF_INSTALLER_CODE,
+    CONF_SCHEDULE_NAME,
     DEFAULT_EXPOSE_CALIBRATION,
     DEFAULT_EXPOSE_IO,
     DOMAIN,
@@ -142,7 +143,7 @@ class RehauConfigFlow(ConfigFlow, domain=DOMAIN):
 
 
 class RehauOptionsFlow(OptionsFlowWithReload):
-    """Choose which installer data becomes entities."""
+    """Choose which installer data becomes entities, and name the schedules."""
 
     async def async_step_init(
         self, user_input: dict[str, Any] | None = None
@@ -165,6 +166,14 @@ class RehauOptionsFlow(OptionsFlowWithReload):
                             CONF_EXPOSE_CALIBRATION, DEFAULT_EXPOSE_CALIBRATION
                         ),
                     ): BooleanSelector(),
+                    **{
+                        probatio.Optional(
+                            key, description={"suggested_value": options.get(key)}
+                        ): TextSelector()
+                        for key in map(
+                            CONF_SCHEDULE_NAME.format, range(1, WEEKLY_PROGRAMS + 1)
+                        )
+                    },
                 }
             ),
         )
