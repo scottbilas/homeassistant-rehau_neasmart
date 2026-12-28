@@ -115,6 +115,9 @@
       }
     },
     "sensor": {
+      "schedule": {
+        "name": "Schedule"
+      },
       "active_alarms": {
         "name": "Active alarms"
       },
@@ -193,11 +196,21 @@
       "init": {
         "data": {
           "expose_calibration": "Calibration offsets",
-          "expose_io": "Inputs and outputs"
+          "expose_io": "Inputs and outputs",
+          "schedule_1_name": "Schedule 1 name",
+          "schedule_2_name": "Schedule 2 name",
+          "schedule_3_name": "Schedule 3 name",
+          "schedule_4_name": "Schedule 4 name",
+          "schedule_5_name": "Schedule 5 name"
         },
         "data_description": {
           "expose_calibration": "Show the installer probe offsets as editable numbers. Needs an installer code.",
-          "expose_io": "Poll relays, zone valve outputs and inputs every 10 seconds. The entities start disabled. Needs an installer code."
+          "expose_io": "Poll relays, zone valve outputs and inputs every 10 seconds. The entities start disabled. Needs an installer code.",
+          "schedule_1_name": "Shown on rooms that follow weekly program 1. Left empty, the name describes its hours.",
+          "schedule_2_name": "Shown on rooms that follow weekly program 2. Left empty, the name describes its hours.",
+          "schedule_3_name": "Shown on rooms that follow weekly program 3. Left empty, the name describes its hours.",
+          "schedule_4_name": "Shown on rooms that follow weekly program 4. Left empty, the name describes its hours.",
+          "schedule_5_name": "Shown on rooms that follow weekly program 5. Left empty, the name describes its hours."
         }
       }
     }

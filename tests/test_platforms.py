@@ -1,6 +1,7 @@
 """Writes through the entities and what they post to the device."""
 
 import asyncio
+from dataclasses import replace
 import re
 
 from homeassistant.components.button import SERVICE_PRESS
@@ -26,6 +27,7 @@ from homeassistant.helpers import entity_registry as er
 import pytest
 from pytest_homeassistant.common import MockConfigEntry
 
+from custom_components.rehau_neasmart.api.codecs import intervals_to_bits
 from custom_components.rehau_neasmart.const import CONF_EXPOSE_IO, DOMAIN
 
 from .api.fake_client import FakeClient
@@ -579,3 +581,55 @@ async def test_room_that_turns_unreadable_is_dropped_not_written_stale(
             {ATTR_ENTITY_ID: BATHROOM, ATTR_TEMPERATURE: 23.5},
         )
     assert posts(mock_client) == []
+
+
+@pytest.mark.parametrize(
+    ("options", "program", "expected"),
+    [
+        ({}, 0, "None"),
+        ({"schedule_1_name": "Charge slab"}, 1, "1 · Charge slab"),
+    ],
+)
+async def test_schedule(
+    hass: HomeAssistant,
+    mock_client: FakeClient,
+    config_entry: MockConfigEntry,
+    program: int,
+    expected: str,
+) -> None:
+    await setup_entry(hass, config_entry)
+    coordinator = config_entry.runtime_data.coordinator
+    setups = coordinator.state.setups
+    zone = next(z for z, setup in setups.items() if setup.name == "Bathroom")
+    setups[zone] = replace(setups[zone], weekly_program=program)
+    coordinator.async_update_listeners()
+    assert hass.states.get(f"sensor.{PREFIX}_bathroom_schedule").state == expected
+
+
+@pytest.mark.parametrize(
+    ("periods", "expected"),
+    [
+        ([("00:00", "24:00")], "1 · All day"),
+        (
+            [("06:00", "08:00"), ("17:00", "24:00")],
+            "1 · Daily 06:00–08:00, 17:00–24:00",
+        ),
+        ([], "1 · No comfort hours"),
+    ],
+)
+async def test_schedule_name_from_hours(
+    hass: HomeAssistant,
+    loaded_entry: MockConfigEntry,
+    periods: list[tuple[str, str]],
+    expected: str,
+) -> None:
+    coordinator = loaded_entry.runtime_data.coordinator
+    state = coordinator.state
+    zone = next(z for z, setup in state.setups.items() if setup.name == "Bathroom")
+    state.setups[zone] = replace(state.setups[zone], weekly_program=1)
+    state.weekly_programs[1] = replace(state.weekly_programs[1], days=(1,) * 7)
+    state.daily_programs[1] = replace(
+        state.daily_programs[1], bits=intervals_to_bits(periods)
+    )
+    coordinator.async_update_listeners()
+    assert hass.states.get(f"sensor.{PREFIX}_bathroom_schedule").state == expected
