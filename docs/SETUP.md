@@ -137,9 +137,9 @@ stops. You don't switch the base station into installer mode yourself.
    client at a time. If you used rehau-bridge, also clear its retained MQTT
    discovery topics (`homeassistant/<domain>/rehau_*/config`), or its entities
    come back.
-2. In HACS, add `https://github.com/cedrickring/rehau_neasmart` as a custom
-   repository of type *Integration*, install **REHAU Nea Smart 2.0** and restart
-   Home Assistant.
+2. In HACS, add `https://github.com/scottbilas/homeassistant-rehau_neasmart` as a
+   custom repository of type *Integration*, install **REHAU Nea Smart 2.0** and
+   restart Home Assistant.
 3. **Settings → Devices & services → Add integration → REHAU Nea Smart 2.0**.
    Enter host `192.168.0.2` and, optionally, the installer code.
 
