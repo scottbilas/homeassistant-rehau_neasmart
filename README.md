@@ -2,6 +2,10 @@
 
 # REHAU Nea Smart 2.0 for Home Assistant
 
+This is a fork of
+[cedrickring/rehau_neasmart](https://github.com/cedrickring/rehau_neasmart)
+by Cedric Kring.
+
 A Home Assistant integration that controls a REHAU Nea Smart 2.0 base station
 over its **local web interface**. There's no cloud, no account and no add-on:
 Home Assistant talks to the base station directly.
